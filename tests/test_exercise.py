@@ -7,10 +7,12 @@ from pathlib import Path
 
 from resilience_lab.exercise import analyze_exercise
 
+EXERCISE_PATH = Path(__file__).resolve().parents[1] / "examples" / "recovery-exercise.json"
+
 
 class ExerciseTests(unittest.TestCase):
     def setUp(self):
-        self.example = json.loads(Path("examples/recovery-exercise.json").read_text(encoding="utf-8"))
+        self.example = json.loads(EXERCISE_PATH.read_text(encoding="utf-8"))
 
     def test_timeline_records_detection_and_sampled_recovery(self):
         result = analyze_exercise(self.example)
@@ -49,7 +51,7 @@ class ExerciseTests(unittest.TestCase):
 
     def test_cli_exercise(self):
         result = subprocess.run(
-            [sys.executable, "-m", "resilience_lab.cli", "--exercise", "examples/recovery-exercise.json"],
+            [sys.executable, "-m", "resilience_lab.cli", "--exercise", str(EXERCISE_PATH)],
             capture_output=True, text=True, check=True,
         )
         self.assertEqual(json.loads(result.stdout)["outcome"], "recovered")
