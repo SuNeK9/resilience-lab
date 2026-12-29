@@ -52,6 +52,27 @@ class SimulationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             observation_from_dict({"service": "api"})
 
+    def test_cli_observation_examples(self):
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        for filename, hypothesis in [
+            ("healthy.json", "no anomaly detected"),
+            ("process-restarts.json", "process restart detected"),
+            ("high-memory.json", "high memory usage"),
+            ("high-cpu.json", "high CPU usage"),
+        ]:
+            with self.subTest(filename=filename):
+                path = examples / filename
+                result = subprocess.run(
+                    [sys.executable, "-m", "resilience_lab.cli", "--file", str(path)],
+                    capture_output=True, text=True, check=True,
+                )
+                report = json.loads(result.stdout)
+                self.assertEqual(report["observation"], json.loads(path.read_text(encoding="utf-8")))
+                self.assertEqual(report["diagnosis"]["hypothesis"], hypothesis)
+                self.assertIsNone(report["scenario"])
+                self.assertEqual(report["mode"], "simulation")
+                self.assertEqual(report["actions_executed"], [])
+
     def test_cli_reads_observation_file_and_rejects_bad_json(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "observation.json"

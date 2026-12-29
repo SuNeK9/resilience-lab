@@ -46,6 +46,22 @@ Built-in scenarios: `healthy`, `process-restarts`, `high-cpu`, and `high-memory`
 
 The report also includes the input observation, `mode`, `scenario` and an empty `actions_executed` list. A file-based report uses a null scenario. Recommendations are advisory only; no actions are executed. Rules prioritize memory, then restarts, then CPU. These thresholds are illustrative, not validated root-cause analysis.
 
+### Compare synthetic observations
+
+Run these from the repository root. Each incident changes just one signal from the healthy baseline, so you can see what changes `diagnosis.hypothesis`:
+
+```sh
+python3 -m resilience_lab.cli --file examples/healthy.json
+python3 -m resilience_lab.cli --file examples/process-restarts.json
+python3 -m resilience_lab.cli --file examples/high-memory.json
+```
+
+| File | What to look for | Expected hypothesis |
+| --- | --- | --- |
+| `healthy.json` | No restarts, CPU at 30% and memory at 40% | `no anomaly detected` |
+| `process-restarts.json` | A single restart with unchanged CPU and memory | `process restart detected` |
+| `high-memory.json` | Memory exactly at the 90% threshold, with no restarts | `high memory usage` |
+
 ### Recorded exercises
 
 The exercise command analyzes an ordered sequence of synthetic observations for one service. See [the example](examples/recovery-exercise.json): it starts healthy, observes high CPU, and ends healthy. Each sample needs an ISO 8601 timestamp with a timezone and a valid observation; timestamps must be strictly increasing. An exercise accepts 1 to 1,000 samples.
