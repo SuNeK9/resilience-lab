@@ -47,6 +47,12 @@ class CliErrorTests(unittest.TestCase):
             path.write_text('{"service": }', encoding="utf-8")
             self.assert_file_error(path, "Expecting value", "line 1")
 
+    def test_excessive_json_nesting(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "deep.json"
+            path.write_text("[" * 50_000, encoding="utf-8")
+            self.assert_file_error(path, "JSON", "nested too deeply")
+
     def test_invalid_utf8(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "invalid.json"
