@@ -7,10 +7,12 @@ from pathlib import Path
 
 from resilience_lab.evaluation import evaluate
 
+EVALUATION_PATH = Path(__file__).resolve().parents[1] / "examples" / "evaluation.json"
+
 
 class EvaluationTests(unittest.TestCase):
     def setUp(self):
-        self.cases = json.loads(Path("examples/evaluation.json").read_text(encoding="utf-8"))
+        self.cases = json.loads(EVALUATION_PATH.read_text(encoding="utf-8"))
 
     def test_boundary_and_overlapping_signals(self):
         report = evaluate(self.cases)
@@ -37,8 +39,10 @@ class EvaluationTests(unittest.TestCase):
                 evaluate([self.cases[0], invalid])
 
     def test_cli_example(self):
-        command = [sys.executable, "-m", "resilience_lab.cli", "--evaluate"]
-        result = subprocess.run(command + ["examples/evaluation.json"], capture_output=True, text=True, check=True)
+        result = subprocess.run(
+            [sys.executable, "-m", "resilience_lab.cli", "--evaluate", str(EVALUATION_PATH)],
+            capture_output=True, text=True, check=True,
+        )
         self.assertEqual(json.loads(result.stdout), evaluate(self.cases))
 
     def test_cli_invalid_observation_produces_no_partial_score(self):
